@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FluidCraft: A Digital CFD Engineer Powered by an Agent-Native Solver</title>
+<meta name="description" content="FluidCraft pairs a digital CFD engineer that handles CFD setup and verification while leaving key decisions to you, with an agent-native GPU solver optimized under automated verification.">
+<script>
+try {
+  var t = localStorage.getItem('fc-product-theme');
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+} catch (e) {}
+</script>
+<style>
+:root {
+  --bg: #ffffff;
+  --bg-subtle: #f7f9fc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --ink: #0b1220;
+  --ink-2: #425066;
+  --ink-3: #64748b;
+  --line: #e2e8f0;
+  --line-2: #cbd5e1;
+  --accent: #1d4ed8;
+  --accent-soft: #eff6ff;
+  --accent-border: #bfdbfe;
+  --teal: #0f766e;
+  --teal-soft: #f0fdfa;
+  --teal-border: #99f6e4;
+  --code-bg: #0c1220;
+  --code-ink: #e2e8f0;
+  --code-muted: #94a3b8;
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.04);
+  --shadow-md: 0 10px 30px -10px rgba(11, 18, 32, 0.08);
+  --shadow-lg: 0 24px 60px -18px rgba(11, 18, 32, 0.14);
+  --radius: 16px;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #070b13;
+    --bg-subtle: #0c1220;
+    --surface: #0f172a;
+    --surface-2: #162036;
+    --ink: #f8fafc;
+    --ink-2: #b8c4d9;
+    --ink-3: #8295b0;
+    --line: #1e2a42;
+    --line-2: #314262;
+    --accent: #60a5fa;
+    --accent-soft: rgba(59, 130, 246, 0.12);
+    --accent-border: rgba(96, 165, 250, 0.32);
+    --teal: #2dd4bf;
+    --teal-soft: rgba(45, 212, 191, 0.1);
+    --teal-border: rgba(45, 212, 191, 0.3);
+    --code-bg: #04070e;
+    --code-ink: #e2e8f0;
+    --code-muted: #7c8ea9;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+    --shadow-lg: 0 28px 64px -18px rgba(0, 0, 0, 0.7);
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #070b13;
+  --bg-subtle: #0c1220;
+  --surface: #0f172a;
+  --surface-2: #162036;
+  --ink: #f8fafc;
+  --ink-2: #b8c4d9;
+  --ink-3: #8295b0;
+  --line: #1e2a42;
+  --line-2: #314262;
+  --accent: #60a5fa;
+  --accent-soft: rgba(59, 130, 246, 0.12);
+  --accent-border: rgba(96, 165, 250, 0.32);
+  --teal: #2dd4bf;
+  --teal-soft: rgba(45, 212, 191, 0.1);
+  --teal-border: rgba(45, 212, 191, 0.3);
+  --code-bg: #04070e;
+  --code-ink: #e2e8f0;
+  --code-muted: #7c8ea9;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 28px 64px -18px rgba(0, 0, 0, 0.7);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.65 var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+img, video, svg { max-width: 100%; display: block; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+h1, h2, h3, h4, p, ul, figure { margin: 0; }
+button { font: inherit; color: inherit; }
+code, pre, .mono { font-family: var(--font-mono); }
+p code, li code {
+  font-size: 0.88em;
+  background: var(--surface-2);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(20px, 3.5vw, 36px); }
+
+/* Header (seamless over deep-navy hero) */
+:root {
+  --hero-bg: #071a31;
+  --hero-ink: #eef4fb;
+  --hero-ink-2: #a9bdd7;
+  --hero-line: rgba(255, 255, 255, 0.15);
+  --hero-accent: #86b9f0;
+  --hero-teal: #5eead4;
+}
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: color-mix(in srgb, var(--hero-bg) 92%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--hero-line);
+}
+.nav-in {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  min-height: 60px;
+}
+.brand {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-weight: 750; font-size: 16.5px; letter-spacing: -0.02em; color: #ffffff;
+  text-decoration: none !important;
+}
+.brand-dot {
+  width: 24px; height: 24px; border-radius: 7px;
+  background: linear-gradient(135deg, #3b82f6, #14b8a6);
+  display: grid; place-items: center; color: #fff; font: 700 12px/1 var(--font-mono);
+}
+.nav-links { display: flex; align-items: center; gap: 4px; }
+.nav-links a {
+  color: var(--hero-ink-2); font-size: 14px; font-weight: 500;
+  padding: 7px 12px; border-radius: 8px; transition: background 0.15s, color 0.15s;
+}
+.nav-links a:hover { background: rgba(255, 255, 255, 0.08); color: #ffffff; text-decoration: none; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.ghost-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13.5px; font-weight: 600;
+  padding: 7px 13px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  cursor: pointer; transition: border-color 0.15s, background 0.15s;
+}
+.ghost-btn:hover { border-color: var(--line-2); background: var(--surface-2); text-decoration: none; }
+.nav .ghost-btn {
+  border-color: var(--hero-line); background: rgba(255, 255, 255, 0.05); color: var(--hero-ink);
+}
+.nav .ghost-btn:hover {
+  border-color: rgba(255, 255, 255, 0.32); background: rgba(255, 255, 255, 0.11); color: #ffffff;
+}
+
+/* Sections */
+.sec { padding: clamp(64px, 7.5vw, 104px) 0; border-bottom: 1px solid var(--line); }
+.sec.subtle { background: var(--bg-subtle); }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font: 650 12px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 14px;
+}
+.kicker.teal { color: var(--teal); }
+.sec-head { max-width: 780px; margin-bottom: clamp(30px, 3.8vw, 44px); }
+.sec-head h2 {
+  font-size: clamp(28px, 3.6vw, 44px); line-height: 1.1;
+  letter-spacing: -0.03em; font-weight: 780; color: var(--ink);
+}
+.sec-head p {
+  margin-top: 16px; font-size: clamp(16.5px, 1.35vw, 18px);
+  color: var(--ink-2); line-height: 1.65;
+}
+
+/* Hero: Centered Title + Wide 16:9 Showcase Card + 3-Case Rail */
+.hero {
+  background:
+    radial-gradient(ellipse 65% 45% at 50% 0%, rgba(96, 165, 250, 0.14), transparent 70%),
+    var(--hero-bg);
+  color: var(--hero-ink);
+  padding: clamp(32px, 4.2vw, 52px) 0 clamp(32px, 4vw, 48px);
+  overflow-x: clip;
+}
+.htext {
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto clamp(24px, 3vw, 34px);
+}
+.hero h1 {
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 48px);
+  line-height: 1.14;
+  font-weight: 780;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+.hero h1 .line-accent {
+  display: block;
+  background: linear-gradient(95deg, var(--hero-accent), var(--hero-teal));
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.nowrap { white-space: nowrap; }
+
+.hstage-card {
+  max-width: min(100%, 980px);
+  margin: 0 auto;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--hero-line);
+  background: rgba(5, 12, 24, 0.72);
+  box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.55);
+}
+.hfilm {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: min(56vh, 551px);
+  overflow: hidden;
+  background: #05070d;
+}
+.hfilm .film {
+  position: absolute; inset: 0; margin: 0;
+  opacity: 0; transition: opacity 0.65s ease; pointer-events: none;
+}
+.hfilm .film:first-child { opacity: 1; }
+.hfilm.on .film { opacity: 0; }
+.hfilm.on .film.c { opacity: 1; pointer-events: auto; }
+.hfilm video { width: 100%; height: 100%; object-fit: contain; background: #05070d; display: block; }
+.hold {
+  position: absolute; right: 14px; bottom: 14px; z-index: 3;
+  min-height: 36px; padding: 0 13px; border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  background: rgba(5, 10, 20, 0.66); color: #ffffff;
+  font: 600 12.5px/1 var(--font-sans); cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.hold:hover { border-color: rgba(255, 255, 255, 0.7); background: rgba(5, 10, 20, 0.82); }
+.hold[hidden] { display: none; }
+.harrow {
+  position: absolute; top: 50%; transform: translateY(-50%); z-index: 3;
+  width: 42px; height: 42px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(5, 10, 20, 0.56); color: #ffffff;
+  display: grid; place-items: center; cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition: background 0.15s, border-color 0.15s, transform 0.15s;
+}
+.harrow:hover {
+  border-color: rgba(255, 255, 255, 0.72);
+  background: rgba(5, 10, 20, 0.82);
+  transform: translateY(-50%) scale(1.05);
+}
+.harrow.prev { left: 14px; }
+.harrow.next { right: 14px; }
+.harrow svg { width: 20px; height: 20px; display: block; }
+.harrow[hidden] { display: none; }
+
+.hrail {
+  border-top: 1px solid var(--hero-line);
+}
+.hrail-in {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.rtab {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px; row-gap: 3px;
+  text-align: left; color: var(--hero-ink-2);
+  background: none; border: 0; border-left: 1px solid var(--hero-line);
+  padding: 15px 18px 17px; cursor: pointer;
+  transition: opacity 0.25s, background 0.15s;
+}
+.rtab:first-child { border-left: 0; }
+.rtab .n {
+  grid-row: 1 / 4;
+  font: 600 12.5px/1.7 var(--font-mono); color: var(--hero-accent);
+}
+.rtab b { font-size: 16px; color: #ffffff; letter-spacing: -0.01em; }
+.rtab .d { font-size: 13.5px; line-height: 1.42; color: var(--hero-ink-2); }
+.rtab .tmeta {
+  font: 600 11.5px/1.3 var(--font-mono); color: var(--hero-teal); margin-top: 2px;
+}
+.rtab i {
+  position: absolute; left: 0; top: -1px; height: 3px; width: 0;
+  background: var(--hero-accent);
+}
+.rtab[aria-selected="true"] i { width: var(--p, 0%); }
+.rtab[aria-selected="false"] { opacity: 0.62; }
+.rtab[aria-selected="false"]:hover { opacity: 1; }
+.rtab:focus-visible { outline: 2px solid var(--hero-accent); outline-offset: -2px; }
+
+/* Pillar 1: Whole-Step GPU Performance & Multi-Code Comparison */
+.perf-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(22px, 3vw, 32px); box-shadow: var(--shadow-sm);
+}
+.perf-subhead .sub-tag {
+  display: inline-block;
+  font: 700 11.5px/1 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 999px; margin-bottom: 10px;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+}
+.perf-subhead .sub-tag.teal {
+  background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border);
+}
+.perf-subhead h3 {
+  font-size: 20px; letter-spacing: -0.02em; color: var(--ink);
+}
+.perf-subhead p {
+  margin-top: 6px; font-size: 14.5px; color: var(--ink-2); max-width: 62em;
+}
+.race {
+  margin-top: 16px;
+  border-top: 2px solid var(--ink);
+}
+.race > div {
+  display: grid;
+  grid-template-columns: minmax(150px, 235px) minmax(0, 1fr) 160px;
+  gap: 8px 18px; align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+}
+.race .who b { display: block; font-size: 16px; letter-spacing: -0.01em; color: var(--ink); }
+.race .who small { font-size: 13px; color: var(--ink-3); }
+.race .t {
+  position: relative; display: block; height: 22px;
+  background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 25%);
+}
+.race .t i {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  border-radius: 0 3px 3px 0;
+  background: var(--ink-3); opacity: 0.5;
+}
+.race .us .t i { background: var(--accent); opacity: 1; min-width: 6px; }
+.race .lb .t i { border-radius: 0; }
+.race .lb .t i::after {
+  content: ""; position: absolute; left: 100%; top: 0; bottom: 0; width: 46px;
+  background: linear-gradient(
+    90deg,
+    transparent 0 5px, var(--ink-3) 5px 20px,
+    transparent 20px 26px, var(--ink-3) 26px 36px,
+    transparent 36px 41px, var(--ink-3) 41px 46px
+  );
+}
+.race > .ax { padding: 8px 0 4px; border-bottom: 0; }
+.race .ax .t { height: 15px; background: none; }
+.race .ax .t b {
+  position: absolute; top: 0;
+  font: 500 12px/15px var(--font-mono); color: var(--ink-3);
+  transform: translateX(-2px);
+}
+.race .x {
+  font: 750 clamp(21px, 2.3vw, 30px)/1 var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink); text-align: right; white-space: nowrap;
+}
+.race .us .x { color: var(--accent); }
+.race .x small {
+  font: 500 13px/1 var(--font-sans); color: var(--ink-3);
+  letter-spacing: 0; margin-right: 3px;
+}
+.race-key {
+  display: flex; flex-wrap: wrap; gap: 6px 22px;
+  font-size: 13.5px; color: var(--ink-3); margin-top: 12px;
+}
+
+.levels-card {
+  margin-top: 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(22px, 3vw, 30px); box-shadow: var(--shadow-sm);
+}
+.lvl-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px;
+  margin-top: 18px;
+}
+.lvl-item {
+  background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 8px;
+}
+.lvl-badge {
+  display: inline-flex; align-self: flex-start;
+  font: 700 11.5px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 5px 8px; border-radius: 6px;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-border);
+}
+.lvl-item h4 { font-size: 16.5px; letter-spacing: -0.015em; color: var(--ink); }
+.lvl-item p { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.lvl-check {
+  margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line);
+  font-size: 12.5px; line-height: 1.4; color: var(--ink-3);
+}
+.lvl-check b { color: var(--teal); font-weight: 650; }
+
+/* Pillar 2: Key Decisions vs CFD Execution */
+.split-card {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+  margin-bottom: 24px;
+}
+.role-col {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 24px 26px; box-shadow: var(--shadow-sm);
+}
+.role-col.agent {
+  border-color: var(--teal-border);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--teal-soft) 55%, var(--surface)), var(--surface) 48%);
+}
+.role-head {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+}
+.role-pill {
+  font: 750 11.5px/1 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
+  padding: 5px 10px; border-radius: 6px;
+  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2);
+}
+.role-col.agent .role-pill {
+  background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border);
+}
+.role-head h3 { font-size: 18px; letter-spacing: -0.02em; }
+.role-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.role-list li { font-size: 14.5px; color: var(--ink-2); padding-left: 16px; position: relative; }
+.role-list li::before {
+  content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px;
+  border-radius: 50%; background: var(--ink-3);
+}
+.role-col.agent .role-list li::before { background: var(--teal); }
+.role-list b { color: var(--ink); }
+
+/* Concrete Session Walk-Through (One request, start to finish) */
+.session-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(22px, 3vw, 32px); box-shadow: var(--shadow-sm);
+}
+.session-head h3 { font-size: clamp(22px, 2.4vw, 28px); letter-spacing: -0.025em; color: var(--ink); }
+.session-head p { margin-top: 8px; font-size: 15px; color: var(--ink-2); max-width: 56em; }
+.steps { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 0; }
+.steps > li {
+  display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.95fr);
+  gap: clamp(18px, 3vw, 40px); padding: 24px 0;
+  border-top: 1px solid var(--line); align-items: start;
+}
+.steps > li:last-child { padding-bottom: 4px; }
+.steps .t { display: flex; flex-direction: column; gap: 8px; }
+.steps .n {
+  font: 700 12px/1 var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--teal);
+}
+.steps .t h4 { font-size: 19px; letter-spacing: -0.015em; color: var(--ink); }
+.steps .t p { font-size: 14.5px; color: var(--ink-2); }
+.steps .t p b { color: var(--ink); }
+.asks { display: grid; gap: 8px; }
+.asks q {
+  quotes: none; display: block; font-size: 14.5px; line-height: 1.48; color: var(--ink-2);
+  background: var(--bg-subtle); border: 1px solid var(--line);
+  border-radius: 12px 12px 12px 3px; padding: 10px 14px; max-width: 42em;
+}
+.asks q.sel {
+  background: var(--teal-soft); border-color: var(--teal-border);
+  color: var(--ink); font-weight: 600;
+}
+.shots { display: grid; gap: 12px; }
+.shots figure, .eel2 figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.shots img {
+  display: block; width: 100%; height: auto;
+  border: 1px solid var(--line); border-radius: 10px; background: #ffffff;
+}
+.shots figcaption, .eel2 figcaption, .step-cap { font-size: 13.5px; color: var(--ink-3); }
+.qa { display: grid; border-top: 2px solid var(--ink); }
+.qa > div {
+  display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 16px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14.5px;
+}
+.qa .hd span { font-size: 13px; font-weight: 650; color: var(--ink-3); }
+.qa span:first-child { color: var(--ink-2); }
+.qa div:not(.hd) span:last-child { color: var(--ink); font-weight: 600; }
+.eel2 { display: grid; gap: 18px; }
+.eelbox { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: #ffffff; }
+.eelbox img { display: block; width: 100%; height: auto; }
+.eel3 {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.4vw, 30px); align-items: center;
+}
+.eel-fig {
+  background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 10px;
+  padding: 14px 16px;
+}
+
+/* Supported Features Grid */
+.feat-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+}
+.feat-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 24px 24px 26px; box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column;
+}
+.feat-tag {
+  font: 700 11.5px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em;
+  color: var(--teal); margin-bottom: 10px;
+}
+.feat-card h3 { font-size: 19px; letter-spacing: -0.02em; margin-bottom: 8px; color: var(--ink); }
+.feat-card p { font-size: 14.5px; color: var(--ink-2); }
+
+/* Showcases */
+.sc-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.sc-item {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+}
+.sc-item video { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #050811; }
+.sc-item-body { padding: 20px 22px 22px; display: flex; flex-direction: column; flex: 1; }
+.sc-label { font: 700 11.5px/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+.sc-item h3 { font-size: 20px; letter-spacing: -0.02em; margin-bottom: 8px; }
+.sc-item p { font-size: 14.5px; color: var(--ink-2); margin-bottom: 16px; }
+.sc-nums {
+  margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line);
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+}
+.sc-nums strong { display: block; font: 750 15.5px/1.2 var(--font-mono); color: var(--ink); }
+.sc-nums span { display: block; font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+/* Collapsible Drawers */
+details.drawer {
+  margin-top: 22px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  overflow: hidden;
+}
+details.drawer summary {
+  list-style: none; cursor: pointer;
+  padding: 15px 20px; font-size: 14.5px; font-weight: 650; color: var(--ink);
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  user-select: none;
+}
+details.drawer summary::-webkit-details-marker { display: none; }
+details.drawer summary::after { content: "+"; font: 600 18px/1 var(--font-mono); color: var(--ink-3); }
+details.drawer[open] summary::after { content: "−"; }
+details.drawer summary:hover { background: var(--bg-subtle); }
+.drawer-body {
+  padding: 0 20px 20px; border-top: 1px solid var(--line);
+  font-size: 14px; color: var(--ink-2);
+}
+.drawer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 16px; }
+.drawer-body h4 { font-size: 14.5px; color: var(--ink); margin-bottom: 6px; }
+.drawer-table-wrap { overflow-x: auto; margin-top: 14px; border: 1px solid var(--line); border-radius: 8px; }
+table.mini { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.mini th, table.mini td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+table.mini th { background: var(--bg-subtle); font: 650 11.5px/1 var(--font-mono); text-transform: uppercase; color: var(--ink-3); }
+table.mini tr:last-child td { border-bottom: 0; }
+table.mini td.num, table.mini th.num { text-align: right; font-family: var(--font-mono); }
+
+/* Get Started */
+.start-box {
+  display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr); gap: 28px;
+  align-items: center;
+}
+.start-box h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.1; letter-spacing: -0.03em; }
+.start-box p { margin-top: 14px; font-size: 16px; color: var(--ink-2); }
+.start-meta { margin-top: 18px; font-size: 13.5px; color: var(--ink-3); display: grid; gap: 6px; }
+.code-card {
+  background: var(--code-bg); border-radius: 14px; border: 1px solid var(--line);
+  overflow: hidden; box-shadow: var(--shadow-md);
+}
+.code-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  padding: 10px 14px; border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+}
+.ctabs { display: flex; gap: 6px; }
+.ctab {
+  border: 1px solid transparent; background: transparent; color: var(--code-muted);
+  padding: 6px 10px; border-radius: 7px; font: 600 12.5px/1 var(--font-mono); cursor: pointer;
+}
+.ctab[aria-selected="true"] {
+  background: rgba(96, 165, 250, 0.16); color: var(--code-ink); border-color: rgba(96, 165, 250, 0.35);
+}
+.copy-btn {
+  background: rgba(255, 255, 255, 0.08); color: var(--code-ink);
+  border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 7px;
+  padding: 6px 12px; font: 600 12px/1 var(--font-mono); cursor: pointer;
+}
+.code-card pre {
+  margin: 0; padding: 20px; color: var(--code-ink);
+  font: 13.5px/1.65 var(--font-mono); overflow-x: auto;
+}
+.code-card pre[hidden] { display: none; }
+
+/* Footer */
+footer { padding: 40px 0 52px; font-size: 13px; color: var(--ink-3); background: var(--bg); }
+footer p + p { margin-top: 8px; }
+footer b { color: var(--ink); }
+
+/* Responsive */
+@media (max-width: 960px) {
+  .rtab { padding: 13px 12px 14px; display: block; }
+  .rtab .n { display: block; }
+  .rtab b { display: block; font-size: 15px; }
+  .rtab .d { display: none; }
+  .rtab .tmeta { display: block; margin-top: 3px; }
+  .race > div { grid-template-columns: minmax(0, 1fr) auto; }
+  .race .t { grid-column: 1 / -1; grid-row: 2; height: 16px; }
+  .race .ax .who, .race .ax .x { display: none; }
+  .race .ax .t { grid-row: 1; height: 14px; }
+  .split-card, .steps > li, .eel3, .feat-grid, .sc-grid, .start-box, .drawer-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lvl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .qa > div { gap: 12px; }
+}
+@media (max-width: 680px) {
+  .nav-links { display: none; }
+  .lvl-grid { grid-template-columns: minmax(0, 1fr); }
+  .rtab .tmeta { display: none; }
+  .nowrap { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hfilm .film { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <span class="brand-dot">FC</span>
+      <span>FluidCraft</span>
+    </a>
+    <nav class="nav-links" aria-label="Main">
+      <a href="#pillar-solver">Agent-Native Solver</a>
+      <a href="#pillar-agent">Digital CFD Engineer</a>
+      <a href="#features">Features</a>
+      <a href="#showcases">Results</a>
+      <a href="#start">Get Started</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="ghost-btn" href="https://github.com/scaling-group/FluidCraft">GitHub</a>
+      <button class="ghost-btn" id="themeBtn" type="button">Theme: auto</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- HERO: CENTERED TITLE + WIDE 16:9 SHOWCASE CARD + 3-CASE RAIL -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="htext">
+        <h1>
+          <span class="nowrap">FluidCraft: a digital CFD engineer</span>
+          <span class="line-accent">powered by an <span class="nowrap">agent-native solver</span></span>
+        </h1>
+      </div>
+
+      <div class="hstage-card">
+        <div class="hfilm" id="stage" aria-roledescription="carousel" aria-label="Three simulations run with FluidCraft">
+          <figure class="film" aria-label="Heart">
+            <video muted loop playsinline preload="metadata" poster="assets/hero-heart-poster.jpg" aria-label="Film: blood flow in a left heart reconstructed from cine MRI"><source src="assets/hero-heart.mp4" type="video/mp4"></video>
+          </figure>
+          <figure class="film" aria-label="Chip cooling">
+            <video muted loop playsinline preload="metadata" poster="assets/hero-chip-poster.jpg" aria-label="Film: water cooling a chip through an array of silicon micropillars"><source src="assets/hero-chip.mp4" type="video/mp4"></video>
+          </figure>
+          <figure class="film" aria-label="Fish">
+            <video muted loop playsinline preload="metadata" poster="assets/hero-fish-poster.jpg" aria-label="Film: two self-propelled eels swimming in tandem"><source src="assets/hero-fish.mp4" type="video/mp4"></video>
+          </figure>
+          <button class="harrow prev" id="hprev" type="button" aria-label="Previous showcase" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="harrow next" id="hnext" type="button" aria-label="Next showcase" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="hold" id="hold" type="button" hidden>Pause</button>
+        </div>
+
+        <div class="hrail">
+          <div class="hrail-in" id="tabs" role="tablist" aria-label="Choose a showcase film">
+            <button class="rtab" type="button" role="tab" aria-selected="true">
+              <span class="n">01</span>
+              <b>Heart</b>
+              <span class="d">Blood flow in a left heart from cine MRI. Re 4693, 2.2×10<sup>7</sup> cells.</span>
+              <span class="tmeta">51 min / heartbeat · 1× H200</span>
+              <i></i>
+            </button>
+            <button class="rtab" type="button" role="tab" aria-selected="false">
+              <span class="n">02</span>
+              <b>Chip cooling</b>
+              <span class="d">Water through an array of silicon micropillars, heat and flow computed together.</span>
+              <span class="tmeta">6.3 h (153 ms/step, 16.8M cells) · 1× H200</span>
+              <i></i>
+            </button>
+            <button class="rtab" type="button" role="tab" aria-selected="false">
+              <span class="n">03</span>
+              <b>Fish</b>
+              <span class="d">Two self-propelled eels, coupled to the flow. 5.0×10<sup>7</sup> cells.</span>
+              <span class="tmeta">2.9 h / 20 periods · 1× H200</span>
+              <i></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLAR 1: AGENT-OPTIMIZED SOLVER + MULTI-SOLVER COMPARISON -->
+  <section class="sec subtle" id="pillar-solver">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Pillar One</div>
+        <h2>Agent-native CFD solver</h2>
+        <p>
+          Built and optimized by AI agents for GPU speed, and structured for agents to call, compose, and extend safely under automated verification.
+        </p>
+      </div>
+
+      <div class="perf-card">
+        <div class="perf-subhead">
+          <span class="sub-tag">By AI agents</span>
+          <h3>Optimized by AI agents for GPU speed</h3>
+          <p>AI agents push performance directly on the GPU, capturing entire time steps in a single CUDA graph, while step-by-step checks against an independent fp64 reference keep every optimization mathematically faithful. Below: 3D Taylor–Green vortex (Re 1600, 512<sup>3</sup> cells, to t* = 10), wall time relative to FluidCraft.</p>
+        </div>
+
+        <div class="race" role="table" aria-label="Wall time of each code on the 3D Taylor–Green vortex, as a multiple of FluidCraft's">
+          <div class="ax" aria-hidden="true">
+            <span class="who"></span>
+            <span class="t">
+              <b style="left:0">1×</b>
+              <b style="left:25%">10×</b>
+              <b style="left:50%">100×</b>
+              <b style="left:75%">1,000×</b>
+            </span>
+            <span class="x"></span>
+          </div>
+          <div role="row" class="us">
+            <span role="cell" class="who"><b>FluidCraft</b><small>512<sup>3</sup> cells, one H200</small></span>
+            <span role="cell" class="t"><i style="width:0"></i></span>
+            <span role="cell" class="x">1×</span>
+          </div>
+          <div role="row">
+            <span role="cell" class="who"><b>CaNS 4.3</b><small>512<sup>3</sup> cells, one H200</small></span>
+            <span role="cell" class="t"><i style="width:3.9%"></i></span>
+            <span role="cell" class="x">1.4×</span>
+          </div>
+          <div role="row">
+            <span role="cell" class="who"><b>WaterLily.jl 1.11</b><small>512<sup>3</sup> cells, one H200</small></span>
+            <span role="cell" class="t"><i style="width:16.9%"></i></span>
+            <span role="cell" class="x">4.7×</span>
+          </div>
+          <div role="row" class="lb">
+            <span role="cell" class="who"><b>NekRS v26.0</b><small>392<sup>3</sup> points, one H200</small></span>
+            <span role="cell" class="t"><i style="width:31.2%"></i></span>
+            <span role="cell" class="x">&gt;17×</span>
+          </div>
+          <div role="row">
+            <span role="cell" class="who"><b>PyFR 3.1</b><small>512<sup>3</sup> points, one H200</small></span>
+            <span role="cell" class="t"><i style="width:62.8%"></i></span>
+            <span role="cell" class="x"><small>about</small> 320×</span>
+          </div>
+          <div role="row">
+            <span role="cell" class="who"><b>OpenFOAM v2406</b><small>512<sup>3</sup> cells, 16 CPU cores</small></span>
+            <span role="cell" class="t"><i style="width:84.4%"></i></span>
+            <span role="cell" class="x">2,400×</span>
+          </div>
+        </div>
+
+        <p class="race-key">
+          <span>Bar: wall time relative to FluidCraft, on a logarithmic scale.</span>
+          <span>NekRS ran on 392<sup>3</sup> points, fewer than 512<sup>3</sup>, so its factor is a lower bound.</span>
+        </p>
+      </div>
+
+      <div class="levels-card">
+        <div class="perf-subhead">
+          <span class="sub-tag teal">For AI agents</span>
+          <h3>Structured for AI agents to call and extend</h3>
+          <p>The codebase is designed for AI coding agents to drive and extend directly, with structured skills, CLI tools, and scoped file permissions instead of opaque GUI workflows. Four session levels define what an agent may edit, from running benchmarks to adding numerical methods, with every change checked against an independent, read-only verification suite the agent cannot edit.</p>
+        </div>
+
+        <div class="lvl-grid">
+          <div class="lvl-item">
+            <span class="lvl-badge">Level 0</span>
+            <h4>Run &amp; quote</h4>
+            <p>Query validated benchmarks, estimate accuracy and runtime on your machine, and run existing cases.</p>
+            <div class="lvl-check"><b>Gate:</b> run certificate</div>
+          </div>
+
+          <div class="lvl-item">
+            <span class="lvl-badge">Level 1</span>
+            <h4>Adapt cases</h4>
+            <p>Change parameters and boundary values, or define custom shapes as signed-distance geometry programs.</p>
+            <div class="lvl-check"><b>Gate:</b> on-grid geometry &amp; validation-envelope checks</div>
+          </div>
+
+          <div class="lvl-item">
+            <span class="lvl-badge">Level 2</span>
+            <h4>Compose physics</h4>
+            <p>Combine 3D moving bodies, heat transfer, and buoyancy modules from the verified CUDA core.</p>
+            <div class="lvl-check"><b>Gate:</b> 20-step match to fp64 JAX reference &amp; conservation</div>
+          </div>
+
+          <div class="lvl-item">
+            <span class="lvl-badge">Level 3</span>
+            <h4>Extend numerical methods</h4>
+            <p>Add a new convection scheme, immersed-boundary method, or pressure preconditioner, and optimize its CUDA kernels.</p>
+            <div class="lvl-check"><b>Gate:</b> frozen criteria, held-out order of accuracy &amp; zero-regression suite</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PILLAR 2: KEY DECISIONS, CFD EXECUTION -->
+  <section class="sec" id="pillar-agent">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker teal">Pillar Two</div>
+        <h2>Digital CFD engineer</h2>
+        <p>
+          The AI agent eliminates the CFD setup grind (domain, boundaries, numerical schemes, execution, and case-specific verification), while leaving the key decisions it cannot make to you.
+        </p>
+      </div>
+
+      <!-- Clear Human vs Agent Division of Labor -->
+      <div class="split-card">
+        <div class="role-col">
+          <div class="role-head">
+            <span class="role-pill">You</span>
+            <h3>Key decisions</h3>
+          </div>
+          <ul class="role-list">
+            <li><b>Define the flow problem:</b> geometry, operating conditions, and the question you need answered.</li>
+            <li><b>Approve the setup:</b> review the domain &amp; boundary preview before any compute starts.</li>
+            <li><b>Decide accuracy vs. runtime:</b> choose how fast or accurate the answer must be; the agent never decides "good enough" for you.</li>
+            <li><b>Steer or stop anytime:</b> edit parameters on the live run page, request further refinement, or stop a run.</li>
+          </ul>
+        </div>
+
+        <div class="role-col agent">
+          <div class="role-head">
+            <span class="role-pill">AI Agent</span>
+            <h3>All the CFD details</h3>
+          </div>
+          <ul class="role-list">
+            <li><b>Builds &amp; checks the setup:</b> domain, boundaries, numerical settings, on-grid geometry checks, and 3D GPU memory checks.</li>
+            <li><b>Quotes accuracy vs. compute:</b> matches a validated benchmark, estimates accuracy and runtime across grids on your GPU, and flags out-of-scope regimes upfront.</li>
+            <li><b>Runs &amp; streams progress:</b> executes on GPU/CPU and streams live force histories and flow animations to your browser.</li>
+            <li><b>Verifies your specific case:</b> checks coarse-vs-fine sensitivity or 3-grid convergence (GCI) and reports results beside benchmark accuracy.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Concrete End-to-End Case: One request, start to finish (agent-built 3D eel) -->
+      <div class="session-card" id="session">
+        <div class="session-head">
+          <h3>Example session: building a 3D swimming eel</h3>
+          <p>How a single plain-language prompt becomes a verified 3D fluid–structure simulation, with you making the key decisions while the AI agent handles the CFD.</p>
+        </div>
+
+        <ol class="steps">
+          <li>
+            <div class="t">
+              <span class="n">01 · Describe</span>
+              <h4>Ask in plain language</h4>
+              <p>Start with a plain-language request. Your AI agent translates what you want into a complete simulation setup.</p>
+            </div>
+            <div class="asks" aria-label="User prompt">
+              <q class="sel">"Build a self-propelled 3D eel that swims in still water."</q>
+            </div>
+          </li>
+
+          <li>
+            <div class="t">
+              <span class="n">02 · Design</span>
+              <h4>Setup previewed before compute</h4>
+              <p>Without seeing any existing fish cases, the AI agent builds the 3D eel geometry, swimming motion, flow domain, and visualization from scratch, anchored to the closest validated 3D benchmark.</p>
+            </div>
+            <div class="shots">
+              <figure>
+                <img src="assets/eel-design-3d.png" width="1560" height="800" loading="lazy" alt="The eel in its box, seen from above at an angle: a slender curved body in the middle of a box 3 body lengths long, 1.5 wide and 1 high, with hatched damping zones along the sides of the floor and an arrow for the swimming direction.">
+                <figcaption>3D setup preview drawn for approval before any simulation runs.</figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li>
+            <div class="t">
+              <span class="n">03 · Adjust</span>
+              <h4>You make the key decisions</h4>
+              <p>Review the preview and adjust anything before compute starts. Here, the AI agent surfaced three decisions for the user:</p>
+            </div>
+            <div class="shots">
+              <div class="qa" role="table" aria-label="What the agent asked and what the user decided">
+                <div class="hd" role="row"><span role="columnheader">AI agent asked</span><span role="columnheader">User decided</span></div>
+                <div role="row"><span role="cell">Swimming motion: standard or optimized gait?</span><span role="cell">Standard motion.</span></div>
+                <div role="row"><span role="cell">Keep proposed flow box and boundary padding?</span><span role="cell">Yes; enlarge for finer runs.</span></div>
+                <div role="row"><span role="cell">Run locally on laptop, or move fine run to GPU server?</span><span role="cell">Quick check on laptop; fine run on H200.</span></div>
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="t">
+              <span class="n">04 · Run</span>
+              <h4>Live monitoring &amp; automated checks</h4>
+              <p>Track progress live in your browser and stop or switch hardware anytime, with automated physics and accuracy checks before the full 3D run.</p>
+            </div>
+            <div class="eel2">
+              <figure>
+                <div class="eelbox">
+                  <picture>
+                    <source media="(prefers-reduced-motion: reduce)" srcset="assets/eel-built-poster.png">
+                    <img src="assets/eel-built.webp" width="768" height="414" loading="lazy" alt="Film of the agent-built eel swimming from rest, seen from above, with the vortices it sheds.">
+                  </picture>
+                </div>
+                <figcaption>The agent-built eel accelerating from rest over 12 swimming cycles on one H200.</figcaption>
+              </figure>
+            </div>
+          </li>
+
+          <li>
+            <div class="t">
+              <span class="n">05 · Answer</span>
+              <h4>Verified numbers &amp; flow film</h4>
+              <p>Swimming speed across 12 cycles, delivered alongside the flow visualization.</p>
+            </div>
+            <div class="eel2">
+              <div class="eel3">
+                <figure class="eel-fig">
+                  <svg viewBox="0 0 440 214" role="img" aria-label="Swimming speed of the agent-built eel in body lengths per period, rising from 0.030 in the first period to 0.258 in the twelfth" style="display:block;width:100%;height:auto;color:var(--ink-3);font-family:var(--font-mono)">
+                    <line x1="46" y1="170.0" x2="426" y2="170.0" stroke="var(--line)"/>
+                    <text x="38" y="174.0" text-anchor="end" font-size="12" fill="currentColor">0.0</text>
+                    <line x1="46" y1="120.0" x2="426" y2="120.0" stroke="var(--line)"/>
+                    <text x="38" y="124.0" text-anchor="end" font-size="12" fill="currentColor">0.1</text>
+                    <line x1="46" y1="70.0" x2="426" y2="70.0" stroke="var(--line)"/>
+                    <text x="38" y="74.0" text-anchor="end" font-size="12" fill="currentColor">0.2</text>
+                    <line x1="46" y1="20.0" x2="426" y2="20.0" stroke="var(--line)"/>
+                    <text x="38" y="24.0" text-anchor="end" font-size="12" fill="currentColor">0.3</text>
+                    <text x="46.0" y="190" text-anchor="middle" font-size="12" fill="currentColor">1</text>
+                    <text x="80.5" y="190" text-anchor="middle" font-size="12" fill="currentColor">2</text>
+                    <text x="149.6" y="190" text-anchor="middle" font-size="12" fill="currentColor">4</text>
+                    <text x="218.7" y="190" text-anchor="middle" font-size="12" fill="currentColor">6</text>
+                    <text x="287.8" y="190" text-anchor="middle" font-size="12" fill="currentColor">8</text>
+                    <text x="356.9" y="190" text-anchor="middle" font-size="12" fill="currentColor">10</text>
+                    <text x="426.0" y="190" text-anchor="middle" font-size="12" fill="currentColor">12</text>
+                    <text x="236" y="209" text-anchor="middle" font-size="12" fill="currentColor">swimming cycle</text>
+                    <polyline points="46.0,154.8 80.5,107.3 115.1,83.3 149.6,68.4 184.2,59.2 218.7,52.9 253.3,48.5 287.8,45.4 322.4,43.5 356.9,42.2 391.5,41.3 426.0,40.8" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
+                    <circle cx="46.0" cy="154.8" r="3.2" fill="var(--accent)"/>
+                    <circle cx="80.5" cy="107.3" r="3.2" fill="var(--accent)"/>
+                    <circle cx="115.1" cy="83.3" r="3.2" fill="var(--accent)"/>
+                    <circle cx="149.6" cy="68.4" r="3.2" fill="var(--accent)"/>
+                    <circle cx="184.2" cy="59.2" r="3.2" fill="var(--accent)"/>
+                    <circle cx="218.7" cy="52.9" r="3.2" fill="var(--accent)"/>
+                    <circle cx="253.3" cy="48.5" r="3.2" fill="var(--accent)"/>
+                    <circle cx="287.8" cy="45.4" r="3.2" fill="var(--accent)"/>
+                    <circle cx="322.4" cy="43.5" r="3.2" fill="var(--accent)"/>
+                    <circle cx="356.9" cy="42.2" r="3.2" fill="var(--accent)"/>
+                    <circle cx="391.5" cy="41.3" r="3.2" fill="var(--accent)"/>
+                    <circle cx="426.0" cy="40.8" r="3.2" fill="var(--accent)"/>
+                    <text x="432.0" y="30.8" text-anchor="end" font-size="12.5" font-weight="700" fill="var(--teal)">0.258</text>
+                  </svg>
+                  <figcaption>Swimming speed over 12 cycles (~7 min on one H200).</figcaption>
+                </figure>
+                <p class="step-cap" style="font-size:14.5px;color:var(--ink-2)">Matches our expert-written reference simulation within 0.4% across every cycle.</p>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SUPPORTED FEATURES -->
+  <section class="sec subtle" id="features">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Supported Features</div>
+        <h2>Ready for simulation, optimization, and control</h2>
+        <p>
+          Beyond single runs, FluidCraft supports parallel GPU batches, end-to-end differentiation, closed-loop control, moving-body FSI, heat transfer, and integration with any AI coding agent.
+        </p>
+      </div>
+
+      <div class="feat-grid">
+        <article class="feat-card">
+          <span class="feat-tag">Design Search &amp; RL</span>
+          <h3>Batched</h3>
+          <p>Run up to 1,024 simulations in parallel on one GPU through a Gym-like interface for design search and reinforcement learning, with every batch member matching a solo run bit-for-bit.</p>
+        </article>
+
+        <article class="feat-card">
+          <span class="feat-tag">Inverse Design</span>
+          <h3>Differentiable</h3>
+          <p>End-to-end forward and reverse-mode gradients through 2D flow, immersed bodies, forces, and heat transfer for shape optimization and inverse design.</p>
+        </article>
+
+        <article class="feat-card">
+          <span class="feat-tag">Active Flow Control</span>
+          <h3>Controllable</h3>
+          <p>Apply time-varying controls at every step (inflow, body motion, hinge torque, gait, or heat source) for active flow control, RL, and optimal control.</p>
+        </article>
+
+        <article class="feat-card">
+          <span class="feat-tag">Fluid–Structure Interaction</span>
+          <h3>Moving bodies &amp; FSI</h3>
+          <p>Fixed, rigid, hinged, deforming, and self-propelled bodies enter as signed-distance functions on Cartesian grids, coupled implicitly to the flow with no body-fitted remeshing.</p>
+        </article>
+
+        <article class="feat-card">
+          <span class="feat-tag">Thermal Physics</span>
+          <h3>Heat &amp; buoyancy</h3>
+          <p>Forced convection, conjugate heat transfer across fluid and solid regions, and buoyancy-driven natural convection, verified on classic thermal benchmarks.</p>
+        </article>
+
+        <article class="feat-card">
+          <span class="feat-tag">AI Agent Integration</span>
+          <h3>Any AI coding agent</h3>
+          <p>Works out of the box with Claude Code, Codex, Gemini CLI, or Cursor, backed by a live browser run page where you can monitor, adjust, or stop any run.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- SELECTED RESULTS (D7 order: Heart -> Chip Cooling -> Fish) -->
+  <section class="sec" id="showcases">
+    <div class="wrap">
+      <div class="sec-head">
+        <div class="kicker">Selected Results</div>
+        <h2>Three unsteady flows</h2>
+        <p>
+          Moving heart walls, conjugate chip cooling, and self-propelled swimmers, all running on Cartesian grids with signed-distance bodies on a single NVIDIA H200, without body-fitted remeshing.
+        </p>
+      </div>
+
+      <div class="sc-grid">
+        <article class="sc-item">
+          <video controls muted loop playsinline preload="none" poster="assets/heart-poster.jpg"><source src="assets/heart.mp4" type="video/mp4"></video>
+          <div class="sc-item-body">
+            <span class="sc-label">Biomechanics · Re 4693</span>
+            <h3>Left Heart from Cine MRI</h3>
+            <p>Prescribed ventricular wall motion from volunteer MRI with left atrium, mitral funnel, and ascending aorta compared against 4D-flow MRI.</p>
+            <div class="sc-nums">
+              <div><strong>22M cells</strong><span>51 min / heartbeat</span></div>
+              <div><strong>0.59 vs 0.55 m/s</strong><span>Mitral peak vs MRI</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sc-item">
+          <video controls muted loop playsinline preload="none" poster="assets/chip-poster.jpg"><source src="assets/chip.mp4" type="video/mp4"></video>
+          <div class="sc-item-body">
+            <span class="sc-label">Thermal / CHT · 2.3 W/mm²</span>
+            <h3>Silicon Micropillar Cooling</h3>
+            <p>Water flow and silicon heat conduction coupled together (conjugate heat transfer). Geometry modelled on a published TSMC structure with our own parameters.</p>
+            <div class="sc-nums">
+              <div><strong>58.6M cells</strong><span>532 ms / step</span></div>
+              <div><strong>51.15 kPa · 13.8 K</strong><span>Δp &amp; die temp rise</span></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="sc-item">
+          <video controls muted loop playsinline preload="none" poster="assets/fish-poster.jpg"><source src="assets/fish.mp4" type="video/mp4"></video>
+          <div class="sc-item-body">
+            <span class="sc-label">Moving FSI · Re 7143</span>
+            <h3>Two Eels in Tandem</h3>
+            <p>Two 3D self-propelled swimmers coupled implicitly to the flow in a leader-following window, with no FSI sub-iterations.</p>
+            <div class="sc-nums">
+              <div><strong>50M cells</strong><span>910 ms / step</span></div>
+              <div><strong>0.470 vs 0.47 L/T</strong><span>Single eel fast gait (extrap.)</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- GET STARTED -->
+  <section class="sec subtle" id="start">
+    <div class="wrap">
+      <div class="start-box">
+        <div>
+          <div class="kicker">Get Started</div>
+          <h2>Start in two minutes</h2>
+          <p>
+            Runs on a laptop CPU, consumer RTX GPU, or H200 server, and works with any AI coding agent that has a shell (Claude Code, Codex, Gemini CLI, Cursor).
+          </p>
+          <div class="start-meta">
+            <span>Apache-2.0 · <a href="https://github.com/scaling-group/FluidCraft/blob/main/docs/getting-started.md">Getting Started Guide →</a></span>
+          </div>
+        </div>
+
+        <div class="code-card">
+          <div class="code-bar">
+            <div class="ctabs" role="tablist">
+              <button class="ctab" role="tab" data-q="agent" aria-selected="true">Agent Session</button>
+              <button class="ctab" role="tab" data-q="cpu" aria-selected="false">CPU Quick Check</button>
+            </div>
+            <button class="copy-btn" id="copyBtn" type="button">Copy</button>
+          </div>
+<pre id="q-agent"><code>git clone https://github.com/scaling-group/FluidCraft
+cd FluidCraft
+./install.sh
+fluidcraft session</code></pre>
+<pre id="q-cpu" hidden><code>git clone https://github.com/scaling-group/FluidCraft
+cd FluidCraft
+./install.sh --no-cuda
+fluidcraft certify taylor-green-2d --quick</code></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>FluidCraft</b> · Apache-2.0 · <a href="https://github.com/scaling-group/FluidCraft">github.com/scaling-group/FluidCraft</a></p>
+    <p>
+      AI agents helped write and optimize the code. Heart geometry &amp; 4D-flow MRI data: Obermeier et al., GAMM-Mitteilungen (2023), figshare doi:10.6084/m9.figshare.24615102 (CC BY 4.0, with documented wall-thickness, outlet, and smoothing edits). Chip cooling geometry modelled on Lien et al. (IEEE ECTC 2024/2025) with our own parameters. Eel gait after Kern &amp; Koumoutsakos (2006).
+    </p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  // Theme switcher
+  const root = document.documentElement;
+  const themeBtn = document.getElementById('themeBtn');
+  const modes = ['auto', 'light', 'dark'];
+  const getMode = () => {
+    const a = root.getAttribute('data-theme');
+    return a === 'light' || a === 'dark' ? a : 'auto';
+  };
+  const syncTheme = () => { themeBtn.textContent = 'Theme: ' + getMode(); };
+  syncTheme();
+  themeBtn.addEventListener('click', () => {
+    const next = modes[(modes.indexOf(getMode()) + 1) % modes.length];
+    if (next === 'auto') root.removeAttribute('data-theme');
+    else root.setAttribute('data-theme', next);
+    try {
+      if (next === 'auto') localStorage.removeItem('fc-product-theme');
+      else localStorage.setItem('fc-product-theme', next);
+    } catch (e) {}
+    syncTheme();
+  });
+
+  // Hero Split Stage + 3-Case Rail
+  const stage = document.getElementById('stage');
+  const slides = [...stage.querySelectorAll('.film')];
+  const vids = slides.map(f => f.querySelector('video'));
+  const rbtns = [...document.querySelectorAll('#tabs .rtab')];
+  const hold = document.getElementById('hold');
+  const hprev = document.getElementById('hprev');
+  const hnext = document.getElementById('hnext');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = 10000;
+  let cur = 0, t0 = performance.now(), paused = reduce, vis = true;
+
+  stage.classList.add('on');
+  hold.hidden = false;
+  hprev.hidden = false;
+  hnext.hidden = false;
+
+  function syncPlay() {
+    vids.forEach((v, i) => {
+      if (!v) return;
+      if (i === cur && !paused && vis) { v.preload = 'auto'; v.play().catch(() => {}); }
+      else v.pause();
+    });
+    hold.textContent = paused ? 'Play' : 'Pause';
+    hold.setAttribute('aria-label', paused ? 'Play showcase films' : 'Pause showcase films');
+  }
+  function go(idx) {
+    cur = (idx + slides.length) % slides.length;
+    slides.forEach((f, i) => {
+      f.classList.toggle('c', i === cur);
+      f.setAttribute('aria-hidden', i === cur ? 'false' : 'true');
+    });
+    rbtns.forEach((b, i) => {
+      b.setAttribute('aria-selected', i === cur ? 'true' : 'false');
+      if (i !== cur) b.style.setProperty('--p', '0%');
+    });
+    t0 = performance.now();
+    syncPlay();
+  }
+  rbtns.forEach((b, i) => b.addEventListener('click', () => go(i)));
+  hprev.addEventListener('click', () => go(cur - 1));
+  hnext.addEventListener('click', () => go(cur + 1));
+  document.getElementById('tabs').addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { go(cur - 1); rbtns[cur].focus(); }
+    if (e.key === 'ArrowRight') { go(cur + 1); rbtns[cur].focus(); }
+  });
+  let px = null;
+  stage.addEventListener('pointerdown', e => { px = e.clientX; });
+  stage.addEventListener('pointerup', e => {
+    if (px === null) return;
+    const dx = e.clientX - px;
+    px = null;
+    if (Math.abs(dx) > 45) go(cur + (dx < 0 ? 1 : -1));
+  });
+  hold.addEventListener('click', () => { paused = !paused; t0 = performance.now(); syncPlay(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; t0 = performance.now(); syncPlay(); }, { threshold: 0.25 }).observe(stage);
+  }
+  document.addEventListener('visibilitychange', () => { vis = !document.hidden; t0 = performance.now(); syncPlay(); });
+  function tick(now) {
+    const p = paused || !vis ? null : (now - t0) / DUR;
+    if (p !== null && p >= 1) go(cur + 1);
+    rbtns[cur].style.setProperty('--p', p === null ? '100%' : Math.min(100, p * 100).toFixed(1) + '%');
+    requestAnimationFrame(tick);
+  }
+  go(0);
+  requestAnimationFrame(tick);
+
+  // Quickstart Tabs + Copy
+  const ctabs = [...document.querySelectorAll('.ctab')];
+  const cpres = [...document.querySelectorAll('.code-card pre')];
+  const copyBtn = document.getElementById('copyBtn');
+  ctabs.forEach(b => {
+    b.addEventListener('click', () => {
+      ctabs.forEach(x => x.setAttribute('aria-selected', x === b ? 'true' : 'false'));
+      cpres.forEach(p => { p.hidden = p.id !== 'q-' + b.dataset.q; });
+    });
+  });
+  copyBtn.addEventListener('click', () => {
+    const active = cpres.find(p => !p.hidden);
+    if (!active || !navigator.clipboard) return;
+    navigator.clipboard.writeText(active.textContent).then(() => {
+      copyBtn.textContent = 'Copied';
+      setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1500);
+    }).catch(() => {});
+  });
+})();
+</script>
+</body>
+</html>
