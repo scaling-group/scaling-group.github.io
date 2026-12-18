@@ -324,7 +324,7 @@ p code, li code {
 }
 .race {
   margin-top: 16px;
-  border-top: 2px solid var(--ink);
+  border-top: 1px solid var(--line-2);
 }
 .race > div {
   display: grid;
@@ -404,32 +404,37 @@ p code, li code {
 }
 .lvl-check b { color: var(--teal); font-weight: 650; }
 
-/* Pillar 2: Key Decisions vs CFD Execution */
+/* Pillar 2: Division of Labor + Chat & Live GUI */
+.pillar-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: clamp(22px, 3vw, 30px); box-shadow: var(--shadow-sm);
+  margin-bottom: 22px;
+}
 .split-card {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
-  margin-bottom: 24px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+  margin-top: 18px;
 }
 .role-col {
-  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
-  padding: 24px 26px; box-shadow: var(--shadow-sm);
+  background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 12px;
+  padding: 20px 22px;
 }
 .role-col.agent {
   border-color: var(--teal-border);
-  background: linear-gradient(180deg, color-mix(in srgb, var(--teal-soft) 55%, var(--surface)), var(--surface) 48%);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--teal-soft) 55%, var(--bg-subtle)), var(--bg-subtle) 52%);
 }
 .role-head {
-  display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
 }
 .role-pill {
   font: 750 11.5px/1 var(--font-mono); letter-spacing: 0.07em; text-transform: uppercase;
   padding: 5px 10px; border-radius: 6px;
-  background: var(--surface-2); color: var(--ink); border: 1px solid var(--line-2);
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line-2);
 }
 .role-col.agent .role-pill {
   background: var(--teal-soft); color: var(--teal); border-color: var(--teal-border);
 }
-.role-head h3 { font-size: 18px; letter-spacing: -0.02em; }
-.role-list { list-style: none; padding: 0; display: grid; gap: 12px; }
+.role-head h4 { font-size: 17px; letter-spacing: -0.02em; color: var(--ink); }
+.role-list { list-style: none; padding: 0; display: grid; gap: 11px; }
 .role-list li { font-size: 14.5px; color: var(--ink-2); padding-left: 16px; position: relative; }
 .role-list li::before {
   content: ""; position: absolute; left: 0; top: 9px; width: 6px; height: 6px;
@@ -437,6 +442,17 @@ p code, li code {
 }
 .role-col.agent .role-list li::before { background: var(--teal); }
 .role-list b { color: var(--ink); }
+
+.gui-grid {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;
+  margin-top: 18px;
+}
+.gui-item {
+  background: var(--bg-subtle); border: 1px solid var(--line); border-radius: 12px;
+  padding: 18px 20px; display: flex; flex-direction: column; gap: 8px;
+}
+.gui-item h4 { font-size: 16.5px; letter-spacing: -0.015em; color: var(--ink); }
+.gui-item p { font-size: 14px; line-height: 1.55; color: var(--ink-2); }
 
 /* Concrete Session Walk-Through (One request, start to finish) */
 .session-card {
@@ -477,7 +493,7 @@ p code, li code {
   border: 1px solid var(--line); border-radius: 10px; background: #ffffff;
 }
 .shots figcaption, .eel2 figcaption, .step-cap { font-size: 13.5px; color: var(--ink-3); }
-.qa { display: grid; border-top: 2px solid var(--ink); }
+.qa { display: grid; border-top: 1px solid var(--line); }
 .qa > div {
   display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
   gap: 16px; padding: 10px 2px; border-bottom: 1px solid var(--line); font-size: 14.5px;
@@ -611,7 +627,7 @@ footer b { color: var(--ink); }
   .race .t { grid-column: 1 / -1; grid-row: 2; height: 16px; }
   .race .ax .who, .race .ax .x { display: none; }
   .race .ax .t { grid-row: 1; height: 14px; }
-  .split-card, .steps > li, .eel3, .feat-grid, .sc-grid, .start-box, .drawer-grid {
+  .split-card, .gui-grid, .steps > li, .eel3, .feat-grid, .sc-grid, .start-box, .drawer-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .lvl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -814,43 +830,75 @@ footer b { color: var(--ink); }
     </div>
   </section>
 
-  <!-- PILLAR 2: KEY DECISIONS, CFD EXECUTION -->
+  <!-- PILLAR 2: DIGITAL CFD ENGINEER (DIVISION OF LABOR + CHAT & LIVE GUI) -->
   <section class="sec" id="pillar-agent">
     <div class="wrap">
       <div class="sec-head">
         <div class="kicker teal">Pillar Two</div>
         <h2>Digital CFD engineer</h2>
         <p>
-          The AI agent eliminates the CFD setup grind (domain, boundaries, numerical schemes, execution, and case-specific verification), while leaving the key decisions it cannot make to you.
+          A clear division of roles between you and the AI agent, paired with an interactive workflow that goes beyond plain chat.
         </p>
       </div>
 
-      <!-- Clear Human vs Agent Division of Labor -->
-      <div class="split-card">
-        <div class="role-col">
-          <div class="role-head">
-            <span class="role-pill">You</span>
-            <h3>Key decisions</h3>
-          </div>
-          <ul class="role-list">
-            <li><b>Define the flow problem:</b> geometry, operating conditions, and the question you need answered.</li>
-            <li><b>Approve the setup:</b> review the domain &amp; boundary preview before any compute starts.</li>
-            <li><b>Decide accuracy vs. runtime:</b> choose how fast or accurate the answer must be; the agent never decides "good enough" for you.</li>
-            <li><b>Steer or stop anytime:</b> edit parameters on the live run page, request further refinement, or stop a run.</li>
-          </ul>
+      <!-- Feature 1: Division of Roles -->
+      <div class="pillar-card">
+        <div class="perf-subhead">
+          <span class="sub-tag">Division of roles</span>
+          <h3>You make the key decisions; the AI agent handles the CFD</h3>
+          <p>The AI agent eliminates the CFD setup grind (domain, boundaries, numerical schemes, execution, and verification), while leaving the key decisions it cannot make to you.</p>
         </div>
 
-        <div class="role-col agent">
-          <div class="role-head">
-            <span class="role-pill">AI Agent</span>
-            <h3>All the CFD details</h3>
+        <div class="split-card">
+          <div class="role-col">
+            <div class="role-head">
+              <span class="role-pill">You</span>
+              <h4>Key decisions</h4>
+            </div>
+            <ul class="role-list">
+              <li><b>Define the flow problem:</b> geometry, operating conditions, and the question you need answered.</li>
+              <li><b>Approve the setup:</b> review the domain &amp; boundary preview before any compute starts.</li>
+              <li><b>Decide accuracy vs. runtime:</b> choose how fast or accurate the answer must be; the agent never decides "good enough" for you.</li>
+              <li><b>Steer or stop anytime:</b> request further refinement, adjust parameters, or stop a run at any point.</li>
+            </ul>
           </div>
-          <ul class="role-list">
-            <li><b>Builds &amp; checks the setup:</b> domain, boundaries, numerical settings, on-grid geometry checks, and 3D GPU memory checks.</li>
-            <li><b>Quotes accuracy vs. compute:</b> matches a validated benchmark, estimates accuracy and runtime across grids on your GPU, and flags out-of-scope regimes upfront.</li>
-            <li><b>Runs &amp; streams progress:</b> executes on GPU/CPU and streams live force histories and flow animations to your browser.</li>
-            <li><b>Verifies your specific case:</b> checks coarse-vs-fine sensitivity or 3-grid convergence (GCI) and reports results beside benchmark accuracy.</li>
-          </ul>
+
+          <div class="role-col agent">
+            <div class="role-head">
+              <span class="role-pill">AI Agent</span>
+              <h4>All the CFD details</h4>
+            </div>
+            <ul class="role-list">
+              <li><b>Builds &amp; checks the setup:</b> domain, boundaries, numerical settings, on-grid geometry checks, and 3D GPU memory checks.</li>
+              <li><b>Quotes accuracy vs. compute:</b> matches a validated benchmark, estimates accuracy and runtime across grids on your GPU, and flags out-of-scope regimes upfront.</li>
+              <li><b>Runs &amp; streams progress:</b> executes on GPU/CPU and streams live force histories and flow animations to your browser.</li>
+              <li><b>Verifies your specific case:</b> checks coarse-vs-fine sensitivity or 3-grid convergence (GCI) and reports results beside benchmark accuracy.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feature 2: Chat + On-demand GUI -->
+      <div class="pillar-card">
+        <div class="perf-subhead">
+          <span class="sub-tag teal">Chat + on-demand GUI</span>
+          <h3>Interact by natural language and an on-demand browser GUI</h3>
+          <p>Instead of a static CFD menu tree, every session opens an on-demand browser GUI tailored to your case, synced in real time with natural-language chat.</p>
+        </div>
+
+        <div class="gui-grid">
+          <div class="gui-item">
+            <h4>Natural language chat</h4>
+            <p>Describe your flow problem in plain words, ask questions, adjust physical assumptions, or request custom analyses and plots.</p>
+          </div>
+          <div class="gui-item">
+            <h4>On-demand browser GUI</h4>
+            <p>Adapts to your case with 3D previews, live flow films, and other custom views, plus buttons to run, refine, or stop.</p>
+          </div>
+          <div class="gui-item">
+            <h4>Real-time two-way sync</h4>
+            <p>Chat and GUI share one live session: every button click, edit, or note on the page is read by the AI agent as your decision, so you switch seamlessly between typing and clicking.</p>
+          </div>
         </div>
       </div>
 
@@ -877,7 +925,7 @@ footer b { color: var(--ink); }
             <div class="t">
               <span class="n">02 · Design</span>
               <h4>Setup previewed before compute</h4>
-              <p>Without seeing any existing fish cases, the AI agent builds the 3D eel geometry, swimming motion, flow domain, and visualization from scratch, anchored to the closest validated 3D benchmark.</p>
+              <p>Drawing on published literature, the AI agent builds the 3D eel geometry, swimming motion, flow domain, and visualization from scratch, anchored to the closest validated 3D benchmark.</p>
             </div>
             <div class="shots">
               <figure>
@@ -1019,7 +1067,7 @@ footer b { color: var(--ink); }
         <article class="feat-card">
           <span class="feat-tag">AI Agent Integration</span>
           <h3>Any AI coding agent</h3>
-          <p>Works out of the box with Claude Code, Codex, Gemini CLI, or Cursor, backed by a live browser run page where you can monitor, adjust, or stop any run.</p>
+          <p>Works out of the box with Claude Code, Codex, Gemini CLI, or Cursor, paired with an on-demand browser GUI where every button click and parameter edit syncs back to the agent.</p>
         </article>
       </div>
     </div>
@@ -1104,12 +1152,13 @@ footer b { color: var(--ink); }
           </div>
 <pre id="q-agent"><code>git clone https://github.com/scaling-group/FluidCraft
 cd FluidCraft
-./install.sh
-fluidcraft session</code></pre>
+./install.sh          # install package and build CUDA layer (if GPU present)
+fluidcraft session    # start job runner and open the on-demand browser GUI
+# then open your AI coding agent here (Claude Code, Codex, ...) and describe your flow</code></pre>
 <pre id="q-cpu" hidden><code>git clone https://github.com/scaling-group/FluidCraft
 cd FluidCraft
-./install.sh --no-cuda
-fluidcraft certify taylor-green-2d --quick</code></pre>
+./install.sh --no-cuda                       # install CPU reference layer only
+fluidcraft certify taylor-green-abc --quick  # run a quick verification check on CPU</code></pre>
         </div>
       </div>
     </div>
