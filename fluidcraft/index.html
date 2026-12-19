@@ -328,13 +328,14 @@ p code, li code {
 }
 .race > div {
   display: grid;
-  grid-template-columns: minmax(150px, 235px) minmax(0, 1fr) 160px;
+  grid-template-columns: minmax(180px, 275px) minmax(0, 1fr) 160px;
   gap: 8px 18px; align-items: center;
   padding: 13px 0;
   border-bottom: 1px solid var(--line);
 }
 .race .who b { display: block; font-size: 16px; letter-spacing: -0.01em; color: var(--ink); }
-.race .who small { font-size: 13px; color: var(--ink-3); }
+.race .who small { display: block; font-size: 12.5px; color: var(--ink-3); line-height: 1.35; }
+.race .who small.method { color: var(--ink-2); margin-top: 2px; }
 .race .t {
   position: relative; display: block; height: 22px;
   background: repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 25%);
@@ -753,32 +754,32 @@ footer b { color: var(--ink); }
             <span class="x"></span>
           </div>
           <div role="row" class="us">
-            <span role="cell" class="who"><b>FluidCraft</b><small>512<sup>3</sup> cells, one H200</small></span>
+            <span role="cell" class="who"><b>FluidCraft</b><small class="method">Cartesian FVM + BDIM, multigrid Poisson</small><small>512<sup>3</sup> cells, one H200</small></span>
             <span role="cell" class="t"><i style="width:0"></i></span>
             <span role="cell" class="x">1×</span>
           </div>
           <div role="row">
-            <span role="cell" class="who"><b>CaNS 4.3</b><small>512<sup>3</sup> cells, one H200</small></span>
+            <span role="cell" class="who"><b>CaNS 4.3</b><small class="method">Cartesian FD + FFT Poisson (boxes only)</small><small>512<sup>3</sup> cells, one H200</small></span>
             <span role="cell" class="t"><i style="width:3.9%"></i></span>
             <span role="cell" class="x">1.4×</span>
           </div>
           <div role="row">
-            <span role="cell" class="who"><b>WaterLily.jl 1.11</b><small>512<sup>3</sup> cells, one H200</small></span>
+            <span role="cell" class="who"><b>WaterLily.jl 1.11</b><small class="method">Cartesian FVM + BDIM, multigrid Poisson</small><small>512<sup>3</sup> cells, one H200</small></span>
             <span role="cell" class="t"><i style="width:16.9%"></i></span>
             <span role="cell" class="x">4.7×</span>
           </div>
           <div role="row" class="lb">
-            <span role="cell" class="who"><b>NekRS v26.0</b><small>392<sup>3</sup> points, one H200</small></span>
+            <span role="cell" class="who"><b>NekRS v26.0</b><small class="method">Spectral-element method (SEM)</small><small>392<sup>3</sup> points, one H200</small></span>
             <span role="cell" class="t"><i style="width:31.2%"></i></span>
             <span role="cell" class="x">&gt;17×</span>
           </div>
           <div role="row">
-            <span role="cell" class="who"><b>PyFR 3.1</b><small>512<sup>3</sup> points, one H200</small></span>
+            <span role="cell" class="who"><b>PyFR 3.1</b><small class="method">Flux reconstruction (explicit, Ma 0.1)</small><small>512<sup>3</sup> points, one H200</small></span>
             <span role="cell" class="t"><i style="width:62.8%"></i></span>
             <span role="cell" class="x"><small>about</small> 320×</span>
           </div>
           <div role="row">
-            <span role="cell" class="who"><b>OpenFOAM v2406</b><small>512<sup>3</sup> cells, 16 CPU cores</small></span>
+            <span role="cell" class="who"><b>OpenFOAM v2406</b><small class="method">Unstructured body-fitted FVM (PISO)</small><small>512<sup>3</sup> cells, 16 CPU cores</small></span>
             <span role="cell" class="t"><i style="width:84.4%"></i></span>
             <span role="cell" class="x">2,400×</span>
           </div>
@@ -786,6 +787,7 @@ footer b { color: var(--ink); }
 
         <p class="race-key">
           <span>Bar: wall time relative to FluidCraft, on a logarithmic scale.</span>
+          <span>CaNS uses a specialized FFT direct Poisson solver restricted to canonical rectangular boxes with standard BCs (no arbitrary complex or moving immersed geometries); FluidCraft stays 1.4× faster even on CaNS's home turf.</span>
           <span>NekRS ran on 392<sup>3</sup> points, fewer than 512<sup>3</sup>, so its factor is a lower bound.</span>
         </p>
       </div>
