@@ -1,3 +1,6 @@
+- date: Dec 11 2026
+  headline: "We released [FluidCraft](/fluidcraft/) ([GitHub](https://github.com/scaling-group/FluidCraft)), an open-source digital CFD engineer powered by an agent-native GPU solver. It pairs an AI-agent workflow for simulation setup and verification with a high-performance GPU solver built and optimized by AI agents under automated verification."
+
 - date: Oct 30 2026
   headline: "Our paper [In-Context Learning as a Retraining-Free Paradigm for Constitutive Modeling](https://www.pnas.org/doi/10.1073/pnas.2620983123) is published in Proceedings of the National Academy of Sciences (PNAS). Code and data are available on [GitHub](https://github.com/scaling-group/icm-hyperelastic) and [Hugging Face](https://huggingface.co/datasets/scaling-group/icm-hyperelastic). It was first made available on [arXiv](https://arxiv.org/abs/2604.23098) on Apr 25, 2026."
 

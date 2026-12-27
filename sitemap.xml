@@ -15,4 +15,13 @@ permalink: /sitemap.xml
     <loc>{{ item.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}</loc>
   </url>
   {% endfor %}
+  <url>
+    <loc>{{ '/fluidcraft/' | prepend: site.baseurl | prepend: site.url }}</loc>
+  </url>
+  <url>
+    <loc>{{ '/vicx/' | prepend: site.baseurl | prepend: site.url }}</loc>
+  </url>
+  <url>
+    <loc>{{ '/numerical-intelligence/' | prepend: site.baseurl | prepend: site.url }}</loc>
+  </url>
 </urlset>
